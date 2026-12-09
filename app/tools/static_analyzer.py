@@ -7,7 +7,7 @@ import re
 from typing import Any
 
 SECRET_PATTERN = re.compile(
-    r"""(?i)\b(password|passwd|secret|api_key|token)\s*=\s*['"][^'"]{4,}['"]"""
+    r"""(?i)\b\w*(password|passwd|secret|api_key|token)\s*=\s*['"][^'"]{4,}['"]"""
 )
 SQL_FSTRING_PATTERN = re.compile(
     r"""(?i)f['"]\s*(select|insert|update|delete)\b.*\{.*\}"""
