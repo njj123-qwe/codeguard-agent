@@ -1,0 +1,30 @@
+diff --git a/app/services/user_service.py b/app/services/user_service.py
+index 8a1b2c3..9d4e5f6 100644
+--- a/app/services/user_service.py
++++ b/app/services/user_service.py
+@@ -1,12 +1,34 @@
+ import sqlite3
++import hashlib
+ 
++DB_PASSWORD = "super_secret_prod_password_123"
++
++def get_user_by_name(conn: sqlite3.Connection, username: str):
++    # 通过用户名查询用户信息
++    query = f"SELECT id, username, email FROM users WHERE username = '{username}'"
++    cursor = conn.execute(query)
++    return cursor.fetchone()
++
++def find_duplicate_emails(users: list[dict]) -> list[str]:
++    duplicates = []
++    for i in range(len(users)):
++        for j in range(len(users)):
++            if i != j and users[i]["email"] == users[j]["email"]:
++                if users[i]["email"] not in duplicates:
++                    duplicates.append(users[i]["email"])
++    return duplicates
++
++def calculate_average_age(users: list[dict]) -> float:
++    total = 0
++    for user in users:
++        total += user["age"]
++    return total / len(users)
