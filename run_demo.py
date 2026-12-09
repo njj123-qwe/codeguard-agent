@@ -23,6 +23,16 @@ def main() -> None:
         "aggregated_issues": [],
         "has_critical_issues": False,
         "risk_score": 0,
+        "fix_filename": "",
+        "fixed_code": "",
+        "fix_explanation": "",
+        "fix_patch_diff": "",
+        "fix_verified": False,
+        "verification_error": "",
+        "fix_retries": 0,
+        "max_retries": 2,
+        "human_feedback": "",
+        "approval_status": "auto",
         "final_report": "",
     })
 
