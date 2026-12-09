@@ -19,7 +19,10 @@ def main() -> None:
     result = graph.invoke({
         "raw_diff": raw_diff,
         "parsed_files": [],
-        "review_summary": "",
+        "raw_issues": [],
+        "aggregated_issues": [],
+        "has_critical_issues": False,
+        "risk_score": 0,
         "final_report": "",
     })
 
