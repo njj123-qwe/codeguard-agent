@@ -1,4 +1,4 @@
-"""Commercial Code Review UI — GitHub PR + CodeRabbit / Cursor BugBot Inspired Design."""
+"""Commercial Code Review Agent UI — Modern Clean Agent Landing + GitHub PR Review."""
 
 from __future__ import annotations
 
@@ -31,14 +31,13 @@ CODEGUARD_CSS = """
 <style>
 :root {
     --bg: #FFFFFF;
-    --sidebar-bg: #F6F8FA;
-    --surface: #FFFFFF;
-    --ink: #1F2328;
-    --secondary: #59636E;
-    --muted: #8B949E;
+    --sidebar-bg: #F9F9FB;
+    --ink: #111827;
+    --secondary: #6B7280;
+    --muted: #9CA3AF;
     --accent: #0071E3;
-    --border: #D1D9E0;
-    --border-light: #EAECEF;
+    --border: #E5E7EB;
+    --border-light: #F0F2F5;
     --red-bg: #FEF2F2;
     --red-ink: #DC2626;
     --amber-bg: #FFFBEB;
@@ -51,7 +50,7 @@ CODEGUARD_CSS = """
 
 html, body, [class*="css"], .stApp {
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
-                 "Segoe UI", "Helvetica Neue", sans-serif !important;
+                 "Hiragino Sans GB", "Microsoft YaHei", sans-serif !important;
     color: var(--ink) !important;
     background-color: var(--bg) !important;
     -webkit-font-smoothing: antialiased;
@@ -65,15 +64,15 @@ header[data-testid="stHeader"] {
 }
 
 .block-container {
-    max-width: 940px !important;
-    padding-top: 1.8rem !important;
-    padding-bottom: 4rem !important;
+    max-width: 840px !important;
+    padding-top: 2rem !important;
+    padding-bottom: 6.5rem !important;
 }
 
-/* ===== Sidebar (GitHub / Linear Style) ===== */
+/* ===== Sidebar ===== */
 section[data-testid="stSidebar"] {
     background-color: var(--sidebar-bg) !important;
-    border-right: 1px solid var(--border-light) !important;
+    border-right: 1px solid var(--border) !important;
     width: 264px !important;
 }
 section[data-testid="stSidebar"] .block-container {
@@ -88,7 +87,7 @@ section[data-testid="stSidebar"] .block-container {
 .sb-logo {
     width: 30px;
     height: 30px;
-    border-radius: 8px;
+    border-radius: 9px;
     background: linear-gradient(135deg, #0071E3 0%, #1D4ED8 100%);
     display: flex;
     align-items: center;
@@ -121,7 +120,7 @@ section[data-testid="stSidebar"] .stButton > button {
     box-shadow: none !important;
 }
 section[data-testid="stSidebar"] .stButton > button:hover {
-    background: #EAECEF !important;
+    background: #EFEFF4 !important;
     color: var(--ink) !important;
 }
 section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"] {
@@ -130,19 +129,64 @@ section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"] {
     border: 1px solid var(--border) !important;
     justify-content: center !important;
     font-weight: 600 !important;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.04) !important;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04) !important;
 }
 .sb-footer {
     margin-top: 24px;
     padding: 12px;
-    border-radius: 10px;
+    border-radius: 12px;
     background: #FFFFFF;
-    border: 1px solid var(--border-light);
+    border: 1px solid var(--border);
     font-size: 12px;
     color: var(--secondary);
 }
 
-/* ===== Main Header & PR Status Bar ===== */
+/* ===== Welcome Empty State (Modern Agent Style) ===== */
+.welcome-wrap {
+    text-align: center;
+    padding: 52px 0 34px 0;
+}
+.welcome-icon {
+    width: 50px;
+    height: 50px;
+    margin: 0 auto 18px auto;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #0071E3 0%, #1D4ED8 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 26px rgba(0, 113, 227, 0.22);
+}
+.welcome-h1 {
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    margin: 0 0 8px 0;
+}
+.welcome-sub {
+    font-size: 15px;
+    color: var(--secondary);
+    margin: 0;
+}
+
+/* ===== Bottom Chat Input ===== */
+div[data-testid="stChatInput"] {
+    max-width: 840px !important;
+    margin: 0 auto !important;
+}
+div[data-testid="stChatInput"] > div {
+    border-radius: 16px !important;
+    border: 1px solid #D1D5DB !important;
+    background: #FFFFFF !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06) !important;
+}
+div[data-testid="stChatInput"] textarea {
+    color: #111827 !important;
+    font-size: 15px !important;
+}
+
+/* ===== PR Header & Status Bar ===== */
 .pr-header {
     display: flex;
     align-items: center;
@@ -152,19 +196,19 @@ section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"] {
     border-bottom: 1px solid var(--border-light);
 }
 .pr-title {
-    font-size: 24px;
+    font-size: 22px;
     font-weight: 700;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.02em;
     color: var(--ink);
     margin: 0;
 }
 .pr-sub {
-    font-size: 13.5px;
+    font-size: 13px;
     color: var(--secondary);
-    margin-top: 4px;
+    margin-top: 3px;
 }
 .status-chip {
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 600;
     padding: 5px 12px;
     border-radius: 999px;
@@ -173,7 +217,6 @@ section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"] {
 .chip-pending { background: var(--amber-bg); color: var(--amber-ink); border: 1px solid #FDE68A; }
 .chip-approved { background: var(--green-bg); color: var(--green-ink); border: 1px solid #BBF7D0; }
 .chip-rejected { background: #F3F4F6; color: #4B5563; border: 1px solid #E5E7EB; }
-.chip-ready { background: var(--blue-bg); color: var(--blue-ink); border: 1px solid #BFDBFE; }
 
 /* ===== Summary KPI Row ===== */
 .kpi-row {
@@ -183,7 +226,7 @@ section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"] {
     margin-bottom: 22px;
 }
 .kpi-card {
-    background: #F6F8FA;
+    background: #F9FAFB;
     border: 1px solid var(--border-light);
     border-radius: 14px;
     padding: 16px 18px;
@@ -205,14 +248,13 @@ section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"] {
     margin-top: 4px;
 }
 
-/* ===== CodeRabbit-style Finding Cards ===== */
+/* ===== Finding Cards ===== */
 .finding-card {
     background: #FFFFFF;
-    border: 1px solid var(--border-light);
+    border: 1px solid var(--border);
     border-radius: 14px;
     padding: 16px 20px;
     margin-bottom: 12px;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
 }
 .finding-top {
     display: flex;
@@ -253,7 +295,7 @@ section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"] {
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-size: 12px;
     color: var(--secondary);
-    background: #F6F8FA;
+    background: #F3F4F6;
     padding: 3px 8px;
     border-radius: 6px;
 }
@@ -272,20 +314,20 @@ section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"] {
     border-radius: 0 8px 8px 0;
 }
 
-/* ===== Approval Gate Card (GitHub Merge Box Style) ===== */
+/* ===== Approval Gate Card ===== */
 .gate-card {
     background: #FFFFFF;
     border: 1px solid #BFDBFE;
     border-radius: 16px;
-    padding: 20px 24px;
-    margin: 20px 0;
+    padding: 18px 22px;
+    margin: 18px 0 12px 0;
     box-shadow: 0 4px 18px rgba(0, 113, 227, 0.06);
 }
 .gate-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 10px;
+    margin-bottom: 6px;
 }
 .gate-title {
     font-size: 16px;
@@ -295,39 +337,33 @@ section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"] {
 .gate-desc {
     font-size: 13.8px;
     color: var(--secondary);
-    margin-bottom: 14px;
 }
 
-/* ===== Buttons & Inputs ===== */
+/* ===== Buttons ===== */
 .stButton > button {
-    border-radius: 10px !important;
+    border-radius: 14px !important;
     font-size: 13.5px !important;
     font-weight: 500 !important;
-    padding: 0.52rem 1.15rem !important;
+    padding: 0.72rem 1rem !important;
     background: #FFFFFF !important;
-    color: var(--ink) !important;
+    color: #1F2937 !important;
     border: 1px solid var(--border) !important;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.02) !important;
+    transition: all 0.18s ease !important;
 }
 .stButton > button:hover {
-    background: #F6F8FA !important;
-    border-color: #9CA3AF !important;
+    border-color: #0071E3 !important;
+    background: #F8FBFF !important;
+    color: #0071E3 !important;
 }
 button[data-testid="stBaseButton-primary"] {
     background: #0071E3 !important;
     color: #FFFFFF !important;
     border: none !important;
-    box-shadow: 0 2px 8px rgba(0, 113, 227, 0.22) !important;
 }
 button[data-testid="stBaseButton-primary"]:hover {
     background: #0062C4 !important;
     color: #FFFFFF !important;
-}
-.stTextArea textarea, .stTextInput input {
-    border-radius: 10px !important;
-    border: 1px solid var(--border) !important;
-    background: #FFFFFF !important;
-    color: var(--ink) !important;
-    font-size: 13.8px !important;
 }
 </style>
 """
@@ -349,19 +385,60 @@ def load_sample_diff() -> str:
     return (ROOT_DIR / "examples" / "sample_buggy.diff").read_text(encoding="utf-8")
 
 
+def _normalize_to_diff(user_text: str, filename: str = "submitted_code.py") -> str:
+    """Accept either a unified git diff or raw source code file seamlessly."""
+    text = user_text.strip()
+    if text.startswith("diff --git ") or ("\n+++ " in text and "\n@@ " in text):
+        return text
+    lines = text.splitlines()
+    body = "\n".join(f"+{line}" for line in lines)
+    return (
+        f"diff --git a/{filename} b/{filename}\n"
+        f"--- a/{filename}\n"
+        f"+++ b/{filename}\n"
+        f"@@ -0,0 +1,{len(lines)} @@\n"
+        f"{body}\n"
+    )
+
+
+def _files_to_diff(uploaded_files: list, extra_text: str = "") -> str:
+    """Convert one or more uploaded code/diff files into a single unified diff."""
+    parts: list[str] = []
+    for f in uploaded_files:
+        content = f.read().decode("utf-8", errors="ignore")
+        if content.strip():
+            parts.append(_normalize_to_diff(content, filename=f.name))
+    if extra_text.strip() and not parts:
+        parts.append(_normalize_to_diff(extra_text))
+    return "\n".join(parts)
+
+
 def _init_state() -> None:
     if "reviews" not in st.session_state:
         tid = f"pr-{uuid.uuid4().hex[:6]}"
         st.session_state.reviews = {
             tid: {
                 "title": "新代码审查",
-                "diff_input": load_sample_diff(),
                 "started": False,
                 "interrupt": None,
                 "state": {},
             }
         }
         st.session_state.active_tid = tid
+
+
+def _execute_review(graph, tid: str, raw_input: str) -> None:
+    review = st.session_state.reviews[tid]
+    normalized_diff = _normalize_to_diff(raw_input)
+    config = {"configurable": {"thread_id": tid}}
+    res = graph.invoke(make_initial_state(normalized_diff), config=config)
+    snap = graph.get_state(config).values
+    parsed = snap.get("parsed_files", [])
+    if parsed:
+        review["title"] = f"PR · {Path(parsed[0]['filename']).name}"
+    review["started"] = True
+    review["state"] = dict(snap)
+    review["interrupt"] = res["__interrupt__"][0].value if "__interrupt__" in res else None
 
 
 def _render_sidebar() -> None:
@@ -384,7 +461,6 @@ def _render_sidebar() -> None:
             tid = f"pr-{uuid.uuid4().hex[:6]}"
             st.session_state.reviews[tid] = {
                 "title": "新代码审查",
-                "diff_input": load_sample_diff(),
                 "started": False,
                 "interrupt": None,
                 "state": {},
@@ -402,8 +478,8 @@ def _render_sidebar() -> None:
         st.markdown(
             """
             <div class="sb-footer">
-                <div style="font-weight:600;color:#1F2328;margin-bottom:2px;">自动审查引擎</div>
-                <div>安全 · 性能 · 逻辑并行检测<br/>高危补丁需人工审批生效</div>
+                <div style="font-weight:600;color:#111827;margin-bottom:2px;">智能代码审查引擎</div>
+                <div>安全 · 性能 · 逻辑并行审查<br/>高危修复补丁需人工审批</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -421,22 +497,70 @@ def main() -> None:
     state_vals = review.get("state", {})
     interrupt_payload = review.get("interrupt")
 
-    # Header Status Chip
+    # ===== Empty Modern Agent Welcome Screen =====
+    if not review["started"]:
+        st.markdown(
+            """
+            <div class="welcome-wrap">
+                <div class="welcome-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    </svg>
+                </div>
+                <h1 class="welcome-h1">提交代码，开始智能审查</h1>
+                <p class="welcome-sub">支持直接粘贴 Git Diff 或 Python 代码，自动识别安全、性能与逻辑风险并生成可审批修复补丁</p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+        c1, c2 = st.columns(2)
+        with c1:
+            if st.button("🛡️ 体验示例 PR：SQL 注入 + 硬编码密码 + O(n²) 缺陷", use_container_width=True):
+                with st.spinner("正在执行多维度并行代码审查..."):
+                    _execute_review(graph, tid, load_sample_diff())
+                st.rerun()
+        with c2:
+            if st.button("⚡ 体验示例：快速安全审计（高危命令执行检测）", use_container_width=True):
+                quick_snippet = (
+                    "import subprocess\n\n"
+                    "API_KEY = 'sk_live_demo_secret_998877'\n\n"
+                    "def run_ping(host: str):\n"
+                    "    return subprocess.run(f'ping -c 1 {host}', shell=True)\n"
+                )
+                with st.spinner("正在执行多维度并行代码审查..."):
+                    _execute_review(graph, tid, quick_snippet)
+                st.rerun()
+
+        submission = st.chat_input(
+            "点左侧 📎 上传代码/Diff 文件，或直接粘贴代码按 Enter 开始审查...",
+            accept_file="multiple",
+            file_type=["py", "diff", "patch", "js", "ts", "tsx", "java", "go", "rs", "cpp", "c", "txt"],
+        )
+        if submission:
+            files = getattr(submission, "files", []) or []
+            text = getattr(submission, "text", "") or (submission if isinstance(submission, str) else "")
+            payload = _files_to_diff(files, extra_text=text) if files else text.strip()
+            if payload:
+                with st.spinner("正在执行多维度并行代码审查..."):
+                    _execute_review(graph, tid, payload)
+                st.rerun()
+        return
+
+    # ===== Review Results Stage =====
     if interrupt_payload:
         chip_html = "<span class='status-chip chip-pending'>⏸ 等待人工审批</span>"
     elif state_vals.get("approval_status") == "approved":
         chip_html = "<span class='status-chip chip-approved'>✓ 已批准并生成补丁</span>"
-    elif state_vals.get("approval_status") == "rejected":
-        chip_html = "<span class='status-chip chip-rejected'>已拒绝补丁（仅导出报告）</span>"
     else:
-        chip_html = "<span class='status-chip chip-ready'>就绪</span>"
+        chip_html = "<span class='status-chip chip-rejected'>已拒绝补丁（仅导报告）</span>"
 
     st.markdown(
         f"""
         <div class="pr-header">
             <div>
                 <h1 class="pr-title">{html.escape(review['title'])}</h1>
-                <div class="pr-sub">提交 Git Diff 自动检测安全漏洞、性能瓶颈与逻辑缺陷，并生成可验证修复补丁</div>
+                <div class="pr-sub">并行多维度审查已完成 · 支持对高危修复补丁进行批准、打回重写或拒绝</div>
             </div>
             {chip_html}
         </div>
@@ -444,41 +568,6 @@ def main() -> None:
         unsafe_allow_html=True,
     )
 
-    # ===== Input Stage =====
-    if not review["started"]:
-        raw_diff = st.text_area(
-            "粘贴 Git Diff（默认已预置示例 PR：`app/services/user_service.py`）",
-            value=review["diff_input"],
-            height=260,
-        )
-        c_run, c_reset, _ = st.columns([1.4, 1.3, 3])
-        with c_run:
-            start_btn = st.button("开始智能审查", type="primary", use_container_width=True)
-        with c_reset:
-            if st.button("恢复示例 Diff", use_container_width=True):
-                review["diff_input"] = load_sample_diff()
-                st.rerun()
-
-        if start_btn:
-            if not raw_diff.strip():
-                st.warning("请先粘贴有效的 Git Diff。")
-            else:
-                review["diff_input"] = raw_diff
-                config = {"configurable": {"thread_id": tid}}
-                with st.spinner("正在执行静态预检与多维度并行代码审查..."):
-                    res = graph.invoke(make_initial_state(raw_diff), config=config)
-
-                snap = graph.get_state(config).values
-                parsed = snap.get("parsed_files", [])
-                if parsed:
-                    review["title"] = f"PR · {Path(parsed[0]['filename']).name}"
-                review["started"] = True
-                review["state"] = dict(snap)
-                review["interrupt"] = res["__interrupt__"][0].value if "__interrupt__" in res else None
-                st.rerun()
-        return
-
-    # ===== Results Stage =====
     issues = state_vals.get("aggregated_issues", [])
     risk_score = state_vals.get("risk_score", 0)
     p0_cnt = sum(1 for i in issues if i.get("severity") == "P0")
@@ -491,7 +580,7 @@ def main() -> None:
         <div class="kpi-row">
             <div class="kpi-card">
                 <div class="kpi-label">综合风险评分</div>
-                <div class="kpi-val">{risk_score} <span style="font-size:14px;color:#8B949E;">/ 100</span></div>
+                <div class="kpi-val">{risk_score} <span style="font-size:14px;color:#9CA3AF;">/ 100</span></div>
                 <div class="kpi-sub">{"高危阻断，建议修复" if risk_score >= 60 else "风险可控"}</div>
             </div>
             <div class="kpi-card">
@@ -501,22 +590,22 @@ def main() -> None:
             </div>
             <div class="kpi-card">
                 <div class="kpi-label">修复补丁校验</div>
-                <div class="kpi-val" style="color:{'#15803D' if fix_verified else '#59636E'};">{"已通过" if fix_verified else "未生成"}</div>
-                <div class="kpi-sub">AST 语法与安全规则双重核验</div>
+                <div class="kpi-val" style="color:{'#15803D' if fix_verified else '#6B7280'};">{"已通过" if fix_verified else "未生成"}</div>
+                <div class="kpi-sub">语法与安全规则双重核验</div>
             </div>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    # ===== Human-in-the-Loop Approval Gate =====
+    # Human-in-the-Loop Approval Gate
     if interrupt_payload:
         st.markdown(
             f"""
             <div class="gate-card">
                 <div class="gate-header">
                     <span class="gate-title">建议修复补丁 · 等待您的审批</span>
-                    <span class="status-chip chip-pending">Human-in-the-Loop</span>
+                    <span class="status-chip chip-pending">人工审批节点</span>
                 </div>
                 <div class="gate-desc">{html.escape(interrupt_payload.get('fix_explanation', ''))}</div>
             </div>
@@ -526,8 +615,9 @@ def main() -> None:
         st.code(interrupt_payload.get("fix_patch_diff", ""), language="diff")
 
         feedback = st.text_input(
-            "审批意见（打回重写时可填写具体要求）",
-            placeholder="例如：请保留原函数签名并补充完整类型注解...",
+            "审批意见（可选）",
+            placeholder="如需打回重写，可在此输入具体修改要求...",
+            label_visibility="collapsed",
         )
         b1, b2, b3 = st.columns(3)
 
@@ -550,10 +640,9 @@ def main() -> None:
             if st.button("↻ 附意见打回重写", use_container_width=True):
                 _resume("revise")
         with b3:
-            if st.button("✕ 拒绝补丁（仅导报告）", use_container_width=True):
+            if st.button("✕ 拒绝补丁", use_container_width=True):
                 _resume("reject")
 
-    # ===== Findings List =====
     st.markdown("#### 代码审查发现")
     for issue in issues:
         sev = issue.get("severity", "P2")
@@ -576,9 +665,8 @@ def main() -> None:
             unsafe_allow_html=True,
         )
 
-    # ===== Final Approved Patch Export =====
     if not interrupt_payload and state_vals.get("fix_patch_diff"):
-        st.markdown("#### 已批准修复补丁（Unified Patch）")
+        st.markdown("#### 已批准修复补丁")
         st.code(state_vals["fix_patch_diff"], language="diff")
         st.download_button(
             label="下载 .patch 补丁文件",
