@@ -1,15 +1,20 @@
-"""Graph builder for CodeGuard-Agent (Phase 3: Static Check + Self-Correction Loop)."""
+"""Graph builder for CodeGuard-Agent (Phase 4: SqliteSaver + Human-in-the-Loop)."""
 
 from __future__ import annotations
 
-from typing import Literal
+import sqlite3
+from typing import Any, Literal
 
+from langgraph.checkpoint.memory import MemorySaver
+from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import END, START, StateGraph
 
+from app.config import get_settings
 from app.graph.nodes import (
     aggregate_report_node,
     export_report_node,
     generate_fix_node,
+    human_approval_node,
     logic_reviewer_node,
     parse_diff_node,
     performance_reviewer_node,
@@ -27,15 +32,47 @@ def route_after_aggregate(state: ReviewState) -> Literal["generate_fix", "export
     return "export_report"
 
 
-def route_after_verify(state: ReviewState) -> Literal["generate_fix", "export_report"]:
+def route_after_verify(state: ReviewState) -> Literal["generate_fix", "human_approval"]:
     """Conditional Edge: retry fix generation if verification failed and retries remain."""
     if not state.get("fix_verified", False) and state.get("fix_retries", 0) < state.get("max_retries", 2):
         return "generate_fix"
-    return "export_report"
+    return "human_approval"
 
 
-def build_review_graph():
-    """Construct and compile the Phase 3 StateGraph with self-correction loop."""
+def create_sqlite_checkpointer(db_path: str | None = None) -> SqliteSaver:
+    """Create a thread-safe SQLite checkpointer for persistent workflow state."""
+    path = db_path or get_settings().checkpoint_db_path
+    conn = sqlite3.connect(path, check_same_thread=False)
+    saver = SqliteSaver(conn)
+    saver.setup()
+    return saver
+
+
+def make_initial_state(raw_diff: str, max_retries: int = 2) -> ReviewState:
+    """Create a clean initial ReviewState payload."""
+    return {
+        "raw_diff": raw_diff,
+        "parsed_files": [],
+        "raw_issues": [],
+        "aggregated_issues": [],
+        "has_critical_issues": False,
+        "risk_score": 0,
+        "fix_filename": "",
+        "fixed_code": "",
+        "fix_explanation": "",
+        "fix_patch_diff": "",
+        "fix_verified": False,
+        "verification_error": "",
+        "fix_retries": 0,
+        "max_retries": max_retries,
+        "human_feedback": "",
+        "approval_status": "pending",
+        "final_report": "",
+    }
+
+
+def build_review_graph(checkpointer: Any | None = None):
+    """Construct and compile the full CodeGuard-Agent StateGraph."""
     builder = StateGraph(ReviewState)
 
     builder.add_node("parse_diff", parse_diff_node)
@@ -46,6 +83,7 @@ def build_review_graph():
     builder.add_node("aggregate_report", aggregate_report_node)
     builder.add_node("generate_fix", generate_fix_node)
     builder.add_node("verify_fix", verify_fix_node)
+    builder.add_node("human_approval", human_approval_node)
     builder.add_node("export_report", export_report_node)
 
     builder.add_edge(START, "parse_diff")
@@ -70,13 +108,14 @@ def build_review_graph():
 
     builder.add_edge("generate_fix", "verify_fix")
 
-    # Self-Correction loop
+    # Self-Correction loop -> Human-in-the-Loop approval
     builder.add_conditional_edges(
         "verify_fix",
         route_after_verify,
-        {"generate_fix": "generate_fix", "export_report": "export_report"},
+        {"generate_fix": "generate_fix", "human_approval": "human_approval"},
     )
 
     builder.add_edge("export_report", END)
 
-    return builder.compile()
+    active_checkpointer = checkpointer if checkpointer is not None else MemorySaver()
+    return builder.compile(checkpointer=active_checkpointer)

@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import difflib
+from typing import Literal
+
 from langchain_core.messages import HumanMessage, SystemMessage
+from langgraph.types import Command, interrupt
 
 from app.config import get_llm
 from app.graph.state import ReviewState
@@ -274,6 +277,58 @@ def verify_fix_node(state: ReviewState) -> dict:
         "verification_error": error_msg,
         "fix_retries": retries + 1,
     }
+
+
+def human_approval_node(
+    state: ReviewState,
+) -> Command[Literal["generate_fix", "export_report"]]:
+    """Human-in-the-Loop node: pause execution via interrupt() until a human reviews the patch."""
+    decision = interrupt({
+        "type": "human_approval_required",
+        "filename": state.get("fix_filename", ""),
+        "risk_score": state.get("risk_score", 0),
+        "fix_verified": state.get("fix_verified", False),
+        "verification_error": state.get("verification_error", ""),
+        "fix_explanation": state.get("fix_explanation", ""),
+        "fix_patch_diff": state.get("fix_patch_diff", ""),
+        "instruction": "请审阅自动生成的修复 Patch，返回 action: approve / revise / reject 及可选 feedback。",
+    })
+
+    action = "approve"
+    feedback = ""
+    if isinstance(decision, dict):
+        action = str(decision.get("action", "approve")).lower().strip()
+        feedback = str(decision.get("feedback", "")).strip()
+    elif isinstance(decision, str):
+        action = decision.lower().strip()
+
+    if action == "revise":
+        return Command(
+            goto="generate_fix",
+            update={
+                "approval_status": "revision_requested",
+                "human_feedback": feedback or "请重新优化修复方案。",
+                "fix_retries": 0,
+            },
+        )
+
+    if action == "reject":
+        return Command(
+            goto="export_report",
+            update={
+                "approval_status": "rejected",
+                "human_feedback": feedback,
+                "fix_patch_diff": "",
+            },
+        )
+
+    return Command(
+        goto="export_report",
+        update={
+            "approval_status": "approved",
+            "human_feedback": feedback,
+        },
+    )
 
 
 def export_report_node(state: ReviewState) -> dict:
